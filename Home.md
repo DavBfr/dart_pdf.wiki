@@ -1,3 +1,3 @@
 # Dart PDF Documentation
 
-* [Fonts Management](Fonts Management)
+* [Fonts Management](Fonts-Management)

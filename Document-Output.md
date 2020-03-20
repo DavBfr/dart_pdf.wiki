@@ -150,8 +150,7 @@ Then we raster the pages to bitmap images and print them one by one:
 ```dart
 await for (var page in Printing.raster(content, dpi: 203)) {
   // Convert the page pixels to an image
-  // we import the image library with im as the namespace
-  var image = im.Image.fromBytes(page.width, page.height, page.pixels);
+  var image = page.asImage();
 
   // Print the image
   printer.printImage(image);

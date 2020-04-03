@@ -142,7 +142,8 @@ var content = pdf.save()
 Next step is to connect to the printer:
 
 ```dart
-var printer = await Printer.connect('192.168.0.123');
+final printerManager = PrinterNetworkManager();
+printerManager.selectPrinter('192.168.0.123', port: 9100);
 ```
 
 Then we raster the pages to bitmap images and print them one by one:
@@ -153,10 +154,15 @@ await for (var page in Printing.raster(content, dpi: 203)) {
   var image = page.asImage();
 
   // Print the image
-  printer.printImage(image);
+  final Ticket ticket = Ticket(PaperSize.mm80);
+  ticket.imageRaster(image);
 
   // Cut the paper between each pages
-  printer.cut();
+  ticket.feed(2);
+  ticket.cut();
+
+  // Send the data to the actual printer
+  await printerManager.printTicket(ticket);
 }
 
 // Close the printer connection

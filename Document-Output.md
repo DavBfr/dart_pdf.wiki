@@ -152,13 +152,14 @@ Future<void> printTicket() async {
 
   if (res == PosPrintResult.success) {
     final ticket = await _generateTicket();
+    final dpi = paper.width * 72 / PdfPageFormat.roll80.width;
 
-    await for (var page in Printing.raster(ticket, dpi: 203)) {
+    await for (var page in Printing.raster(ticket, dpi: dpi)) {
       // Convert the page pixels to an image
-      var image = page.asImage();
+      final image = page.asImage();
 
       // Print the image
-      printer.imageRaster(image, imageFn: PosImageFn.graphics);
+      printer.image(image);
 
       // Cut the paper between each pages
       printer.feed(2);

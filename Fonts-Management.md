@@ -2,7 +2,7 @@
 
 ## Standard PDF fonts
 
-The PDF standard defines 14 standard Type1 fonts that can always be used in a document, without any overhead added to the file. The 3 first comes in 4 variants for regular, bold, italic and bold/italic. The two last are special characters.
+The PDF standard defines 14 standard Type1 fonts that can always be used in a document, without any overhead added to the file. The 3 first comes in 4 variants for regular, bold, italic, and bold/italic. The two last are special characters.
 
 - The **Courier** family is a fixed-width font: all characters have the same width. It can be used to print source-code examples.
 
@@ -18,7 +18,7 @@ This list of fonts works well if you plan to only use US or West-European charac
 
 ## TrueType and OpenType fonts
 
-To print letters like Ł or € you need to load font that supports this. By default, the library uses the standard fonts and let the developer decide which font is the best for his design.
+To print letters like Ł or € you need to load a font that supports this. By default, the library uses the standard fonts and let the developer decide which font is the best for his design.
 
 To load a font, use:
 

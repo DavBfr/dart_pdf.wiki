@@ -13,7 +13,7 @@ var file = File("example.pdf");
 await file.writeAsBytes(content);
 ```
 
-Using Flutter, the file cannot be saved to any location, the operating system will allow to write only to a few base directory.
+Using Flutter, the file cannot be saved to any location, the operating system will allow writing only to a few base directory.
 
 In your `pubspec.yaml` add the `path_provider` dependency:
 
@@ -32,7 +32,7 @@ var file = File("${output.path}/example.pdf");
 await file.writeAsBytes(content);
 ```
 
-You can use `file.path` with other Flutter plugins, for example `flutter_full_pdf_viewer` to display the result.
+You can use `file.path` with other Flutter plugins, for example, `flutter_full_pdf_viewer` to display the result.
 
 ## Send to a printer
 
@@ -102,7 +102,7 @@ await Printing.directPrintPdf(
 
 ### Using another plugin
 
-Some Flutter plugins can use native printer API using Escape commands to draw basic text and bitmap images to thermal printers. This allow to print using a network, USB or Bluetooth printer.
+Some Flutter plugins can use native printer API using Escape commands to draw basic text and bitmap images to thermal printers. This allows printing using a network, USB, or Bluetooth printer.
 
 As an example, `esc_pos_printer` can print bitmap images loaded from the plugin `image`:
 
@@ -119,57 +119,58 @@ dependencies:
 Generate the PDF document:
 
 ```dart
-var pdf = Document();
+Future<Uint8List> _generateTicket() async {
+  final pdf = Document();
 
-pdf.addPage(
-  Page(
-    pageFormat: PdfPageFormat.roll80,
-    build: (Context context) =>
-      SizedBox(
+  pdf.addPage(
+    Page(
+      pageFormat: PdfPageFormat.roll80,
+      build: (Context context) => SizedBox(
         height: 300 * PdfPageFormat.mm,
         child: Center(
           child: Text('Hello World'),
         ),
       ),
-  ),
-);
+    ),
+  );
 
-var content = pdf.save()
+  return pdf.save();
+}
 ```
 
 `PdfPageFormat.roll80` is a special paper size with 80 millimeters wide and infinite height. Particularly suitable for roll papers found in thermal printers.
 
-Next step is to connect to the printer:
+Next step is to connect to the printer. Then we raster the pages to bitmap images and print them one by one:
 
 ```dart
-final printerManager = PrinterNetworkManager();
-printerManager.selectPrinter('192.168.0.123', port: 9100);
-```
+Future<void> printTicket() async {
+  const PaperSize paper = PaperSize.mm80;
+  final profile = await CapabilityProfile.load();
+  final printer = NetworkPrinter(paper, profile);
 
-Then we raster the pages to bitmap images and print them one by one:
+  final PosPrintResult res = await printer.connect('192.168.0.123', port: 9100);
 
-```dart
-await for (var page in Printing.raster(content, dpi: 203)) {
-  // Convert the page pixels to an image
-  var image = page.asImage();
+  if (res == PosPrintResult.success) {
+    final ticket = await _generateTicket();
 
-  // Print the image
-  final Ticket ticket = Ticket(PaperSize.mm80);
-  ticket.imageRaster(image);
+    await for (var page in Printing.raster(ticket, dpi: 203)) {
+      // Convert the page pixels to an image
+      var image = page.asImage();
 
-  // Cut the paper between each pages
-  ticket.feed(2);
-  ticket.cut();
+      // Print the image
+      printer.imageRaster(image, imageFn: PosImageFn.graphics);
 
-  // Send the data to the actual printer
-  await printerManager.printTicket(ticket);
+      // Cut the paper between each pages
+      printer.feed(2);
+      printer.cut();
+    }
+
+    printer.disconnect();
+  }
 }
-
-// Close the printer connection
-printer.disconnect();
 ```
 
 `Printing.raster` gets a `dpi` parameter to generate the proper bitmap dimensions according to the chosen paper size.
-It returns an asynchronous stream of bitmap pages we can loop trough using the `await for` structure.
+It returns an asynchronous stream of bitmap pages we can loop through using the `await for` structure.
 
-203 dpi is usually the high density setting used on 80 millimeters thermal printers. This have to be adjusted depending on the printer model.
+203 dpi is usually the high-density setting used on 80 millimeters of thermal printers. This has to be adjusted depending on the printer model.

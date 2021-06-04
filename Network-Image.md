@@ -6,64 +6,51 @@ dependencies:
     sdk: flutter
   pdf:
   printing:
-  path_provider:
 ```
 
-And create this two functions:
+And create the PDF document like this:
 
 ```dart
-Future<pw.ImageProvider> networkImage(
-  String url, {
-  bool cache = true,
-  PdfImageOrientation orientation,
-  double dpi,
-}) async {
-  final img = await download(url, cache: cache);
-  return pw.MemoryImage(img, orientation: orientation, dpi: dpi);
-}
+import 'dart:typed_data';
 
-Future<Uint8List> download(
-  String url, {
-  bool cache = true,
-}) async {
-  File file;
-  if (cache) {
-    final tmp = await pp.getTemporaryDirectory();
-    file = File('${tmp.path}/${url.hashCode}');
-    if (file.existsSync()) {
-      return await file.readAsBytes();
-    }
+import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Printing Demo')),
+        body: PdfPreview(
+          build: (format) => _generatePdf(format),
+        ),
+      ),
+    );
   }
 
-  print('Downloading $url');
-  final client = HttpClient();
-  final request = await client.getUrl(Uri.parse(url));
-  final response = await request.close();
-  final builder = await response.fold(
-      BytesBuilder(), (BytesBuilder b, List<int> d) => b..add(d));
-  final List<int> data = builder.takeBytes();
-
-  if (cache) {
-    await file.writeAsBytes(data);
-  }
-  return Uint8List.fromList(data);
-}
-```
-
-Then they are used like this:
-
-```dart
-  Future<Uint8List> _generatePdf(PdfPageFormat format, String title) async {
+  Future<Uint8List> _generatePdf(PdfPageFormat format) async {
     final pdf = pw.Document();
 
-    final img = await networkImage('https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg');
+    final img = await networkImage(
+        'https://upload.wikimedia.org/wikipedia/commons/5/57/Cumulus_Clouds_over_Yellow_Prairie2.jpg');
 
     pdf.addPage(
       pw.Page(
         pageFormat: format,
         build: (context) {
           return pw.Center(
-            child: pw.Image(img),
+            child: pw.ClipRRect(
+              horizontalRadius: 10,
+              verticalRadius: 10,
+              child: pw.Image(img),
+            ),
           );
         },
       ),
@@ -71,4 +58,5 @@ Then they are used like this:
 
     return pdf.save();
   }
+}
 ```

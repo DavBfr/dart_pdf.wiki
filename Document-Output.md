@@ -104,7 +104,7 @@ await Printing.directPrintPdf(
 
 Some Flutter plugins can use native printer API using Escape commands to draw basic text and bitmap images to thermal printers. This allows printing using a network, USB, or Bluetooth printer.
 
-As an example, `esc_pos_printer` can print bitmap images loaded from the plugin `image`:
+As an example, `flutter_esc_pos_utils` can print bitmap images loaded from the plugin `image`:
 
 In your `pubspec.yaml` add:
 
@@ -113,7 +113,8 @@ dependencies:
   pdf:
   printing:
   image:
-  esc_pos_printer:
+  flutter_esc_pos_utils:
+  flutter_esc_pos_network:
 ```
 
 Generate the PDF document:
@@ -144,30 +145,27 @@ Next step is to connect to the printer. Then we raster the pages to bitmap image
 
 ```dart
 Future<void> printTicket() async {
-  const PaperSize paper = PaperSize.mm80;
-  final profile = await CapabilityProfile.load();
-  final printer = NetworkPrinter(paper, profile);
+  final printer = PrinterNetworkManager('192.168.0.123');
+  final res = await printer.connect();
 
-  final PosPrintResult res = await printer.connect('192.168.0.123', port: 9100);
-
-  if (res == PosPrintResult.success) {
-    final ticket = await _generateTicket();
-    final dpi = paper.width * 72 / PdfPageFormat.roll80.width;
-
-    await for (var page in Printing.raster(ticket, dpi: dpi)) {
-      // Convert the page pixels to an image
-      final image = page.asImage();
-
-      // Print the image
-      printer.image(image);
-
-      // Cut the paper between each pages
-      printer.feed(2);
-      printer.cut();
-    }
-
-    printer.disconnect();
+  if (res != PosPrintResult.success) {
+    throw Exception('Unable to connect to the printer');
   }
+
+  final profile = await CapabilityProfile.load();
+  final generator = Generator(PaperSize.mm80, profile);
+  var ticket = <int>[];
+
+  await for (var page
+      in Printing.raster(await _generateTicket(), dpi: dpi)) {
+    final image = page.asImage();
+    ticket += generator.image(image);
+    ticket += generator.feed(2);
+    ticket += generator.cut();
+  }
+
+  printer.printTicket(ticket);
+  printer.disconnect();
 }
 ```
 

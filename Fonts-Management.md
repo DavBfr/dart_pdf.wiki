@@ -106,9 +106,9 @@ It's possible to use Google Fonts directly. The library will cache the files in 
 final font = await PdfGoogleFonts.nunitoExtraLight();
 
 pdf.addPage(
-  pw.Page(
+  Page(
     build: (context) {
-      return pw.Text('Hello, style: pw.TextStyle(font: font));
+      return Text('Hello, style: TextStyle(font: font));
     },
   ),
 );

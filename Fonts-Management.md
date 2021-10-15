@@ -100,6 +100,20 @@ var pdf = Document(
 
 ## Google Fonts
 
+It's possible to use Google Fonts directly. The library will cache the files in memory by default.
+
+```dart
+final font = await PdfGoogleFonts.nunitoExtraLight();
+
+pdf.addPage(
+  pw.Page(
+    build: (context) {
+      return pw.Text('Hello, style: pw.TextStyle(font: font));
+    },
+  ),
+);
+```
+
 ### Caching
 
 ```dart

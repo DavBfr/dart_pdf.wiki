@@ -86,7 +86,7 @@ flutter:
 In your PDF generation function, create the document with a theme:
 
 ```dart
-var myTheme = Theme.withFont(
+var myTheme = ThemeData.withFont(
   base: Font.ttf(await rootBundle.load("assets/OpenSans-Regular.ttf")),
   bold: Font.ttf(await rootBundle.load("assets/OpenSans-Bold.ttf")),
   italic: Font.ttf(await rootBundle.load("assets/OpenSans-Italic.ttf")),
